@@ -6,58 +6,47 @@
 <title>Home Quest</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #1b1630; color: #fff6e0; font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif; }
-  body { display: flex; flex-direction: column; align-items: center; min-height: 100dvh; padding: 10px; touch-action: manipulation; }
-  h1 { font-size: 1.35rem; margin: 4px 0 8px; }
-  .wrap { width: min(96vw, 720px); }
+  html, body { height: 100%; background: #1b1630; color: #fff6e0; font-family: system-ui, "Segoe UI", sans-serif; }
+  body { display: grid; place-items: center; min-height: 100dvh; padding: 12px; touch-action: manipulation; }
+  .app { width: min(520px, 100%); background: #2a2450; border: 3px solid #0d0a18; border-radius: 18px; padding: 16px; box-shadow: 0 12px 0 #0d0a18; }
+  h1 { font-size: clamp(1.3rem, 4vw, 1.7rem); margin: 0 0 6px; }
+  .sub { color: #c9c0e8; margin: 0 0 14px; line-height: 1.35; }
+  [data-screen][hidden] { display: none !important; }
+  .hud { display: flex; justify-content: space-between; font-weight: 800; margin: 0 0 8px; }
   canvas.game {
-    width: 100%; height: auto; background: #2a2450;
+    width: 100%; height: auto; display: block;
     image-rendering: pixelated; image-rendering: crisp-edges;
-    border: 4px solid #0d0a18; border-radius: 12px; display: block;
+    border: 3px solid #0d0a18; border-radius: 12px; background: #17122c;
   }
-  .hud { display: flex; justify-content: space-between; font-weight: 800; margin: 8px 0; font-size: 1rem; }
-  .pad { display: grid; grid-template-columns: 64px 64px 64px; gap: 6px; justify-content: center; margin: 10px 0; }
-  .pad button {
-    min-width: 64px; min-height: 56px; border: 3px solid #0d0a18; border-radius: 12px;
-    background: #4c3f8a; color: #fff; font-size: 1.4rem; font-weight: 900; cursor: pointer;
+  .pad { display: grid; grid-template-columns: 64px 64px 64px; gap: 8px; justify-content: center; margin: 12px 0 0; }
+  .pad button, button.big {
+    min-height: 56px; border: 3px solid #0d0a18; border-radius: 14px;
+    background: #4c3f8a; color: #fff6e0; font-weight: 800; font-size: 1.2rem; cursor: pointer;
   }
   .pad .empty { visibility: hidden; }
-  .modal {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
-    z-index: 20; align-items: center; justify-content: center; padding: 16px;
-  }
+  button.big.ok { background: #3d7a3a; min-width: 44%; padding: 12px 14px; }
+  button.big.ghost { background: transparent; color: #c9c0e8; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; align-items: center; justify-content: center; padding: 16px; }
   .modal.show { display: flex; }
-  .panel {
-    width: min(92vw, 420px); background: #2a2450; border: 4px solid #0d0a18;
-    border-radius: 18px; padding: 16px; text-align: center;
-  }
-  .panel h2 { font-size: 1.2rem; margin-bottom: 8px; }
-  .panel p { margin-bottom: 12px; line-height: 1.35; }
+  .panel { width: min(92vw, 420px); background: #2a2450; border: 4px solid #0d0a18; border-radius: 18px; padding: 16px; text-align: center; }
   .choices { display: flex; flex-direction: column; gap: 8px; }
-  .choices button {
-    min-height: 52px; border: 3px solid #0d0a18; border-radius: 14px;
-    background: #4c3f8a; color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer;
-  }
-  .msg { min-height: 1.4em; font-weight: 800; margin-top: 8px; }
+  .choices button { min-height: 52px; border: 3px solid #0d0a18; border-radius: 14px; background: #4c3f8a; color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+  .msg { min-height: 1.4em; font-weight: 800; margin-top: 8px; color: #c9c0e8; }
   .msg.good { color: #8ccf63; }
   .msg.teach { color: #7eb6ff; }
-  .cover, .end { text-align: center; padding: 24px 12px; }
-  .big {
-    min-height: 56px; min-width: 160px; margin-top: 12px; padding: 10px 18px;
-    border: 3px solid #0d0a18; border-radius: 14px; background: #3d7a3a;
-    color: #fff; font-weight: 900; font-size: 1.1rem; cursor: pointer;
-  }
-  footer { margin-top: 8px; font-size: .75rem; color: #8a82b0; }
+  .stars { font-size: 1.4rem; letter-spacing: .15em; margin: 8px 0; }
+  footer { margin-top: 14px; text-align: center; font-size: .75rem; color: #8a82b0; }
 </style>
 </head>
 <body>
-  <div class="wrap" id="game-root">
-    <section class="cover" id="cover">
+  <main class="app">
+    <section data-screen="cover">
       <h1>Home Quest</h1>
-      <p>Walk around the rooms. Stop at the glowing spots. Answer to keep walking.</p>
-      <button class="big" type="button" id="btnStart">Start</button>
+      <p class="sub">Walk the rooms. Stop at the glowing spots. Answer to keep walking.</p>
+      <div class="row"><button class="big ok" type="button" id="btnStart">Start</button></div>
     </section>
-    <section id="play" hidden>
+    <section data-screen="play" hidden>
       <div class="hud"><span id="stars">★ 0</span><span id="left">Spots 0 / 4</span></div>
       <canvas class="game" id="cv" width="320" height="192"></canvas>
       <div class="pad">
@@ -69,92 +58,112 @@
         <button type="button" data-dir="right">▶</button>
       </div>
     </section>
-    <section class="end" id="end" hidden>
-      <h1>Well done!</h1>
-      <p id="endMsg">You answered the room questions.</p>
-      <button class="big" type="button" id="btnAgain">Play again</button>
+    <section data-screen="result" hidden>
+      <h1 id="resultTitle">Well done!</h1>
+      <p class="stars" id="resultStars">★ ★ ★ ★</p>
+      <p class="msg good" id="resultMsg">You answered the room questions.</p>
+      <div class="row">
+        <button class="big ok" type="button" id="btnAgain">Play again</button>
+        <button class="big ghost" type="button" id="btnCover">Cover</button>
+      </div>
     </section>
-    <footer>Designed by Bernice Lam</footer>
-  </div>
+    <footer>Designed by Bernice Lam · pxl sprites</footer>
+  </main>
   <div class="modal" id="modal">
     <div class="panel">
-      <h2 id="qTitle">Question</h2>
-      <p id="qText"></p>
+      <h2>Question</h2>
+      <p class="sub" id="qText" style="margin:8px 0 12px;"></p>
       <div class="choices" id="choices"></div>
       <p class="msg" id="qMsg"></p>
     </div>
   </div>
 <script>
-const T = 16;
-const COLS = 20, ROWS = 12;
+const SPR = {
+  hero: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAKCAMAAACzB5/1AAAAFVBMVEUAAAAbFjA+JyPwyKD/9uAVZcBtTEHrCTrNAAAAAXRSTlMAQObYZgAAADtJREFUeNpFzUEKADEIBMHp6Pr/Jy8xY9LgoVBQkkQnx+oYRaw9DDMj866jG32OIxubqjO+ro16jwVq/UC9AO8KH6VHAAAAAElFTkSuQmCC',
+  spark: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAGCAMAAADNLv/0AAAADFBMVEUAAAAbFjD/6zv5qCUC7v6fAAAAAXRSTlMAQObYZgAAACNJREFUeNo1xrENADAMwzDJ+f/nIojLiQAoZdI7yfh3N7UvHga/AD/xG3mdAAAAAElFTkSuQmCC',
+  tile_wall: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAABlBMVEUqJFBMP4rQLy1fAAAAGElEQVR42mNgIB0wQgEDGk2RAH1sISgAAE3JALVofBc9AAAAAElFTkSuQmCC',
+  tile_wood: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAACVBMVEXEpXQ9KRRtTEEqlBbmAAAAIklEQVR42mNgAAFGBjRAmgATEmBkYmKiwCg8AkxogIEWAAAq7wBJ8q3yPAAAAABJRU5ErkJggg==',
+  tile_rug: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAABlBMVEXXxKDEtJr9d+08AAAAE0lEQVR42mNgIAIwIoGhLkAAAABNkACR0NDhWQAAAABJRU5ErkJggg==',
+  tile_empty: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAA1BMVEXEtJqhrxKgAAAADUlEQVR42mNgGAXIAAABEAABf80DtQAAAABJRU5ErkJggg==',
+  tile_plant: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAADFBMVEXXxKBmu2oufTKNbmOOKBGoAAAAKklEQVR42mNgIBYwMqLymZiYmPAKMGJVwUiSGRgCzCABZmQBMKBMAAkAADr4AJP9M8EHAAAAAElFTkSuQmCC',
+  tile_desk: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAD1BMVEXEpXQ9KRSQyvn/9uBcOiGBWXF2AAAAK0lEQVR42mNgoAZgRAFgASY4gAswowswERDAMJSQAAMLCwvERTAGYQFUAABhEADihwhJwgAAAABJRU5ErkJggg==',
+  tile_sofa: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAADFBMVEXXxKBcOiHvmprGKCgf1wqtAAAAG0lEQVR42mNgoAlgZGSCA0ZGIgWY4YB2AoQAAHI4ARW4TDorAAAAAElFTkSuQmCC',
+  tile_table: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAADFBMVEXXxKA9KRTEpXRcOiHVtjqPAAAAIklEQVR42mNgoBNgRAIQASY4IFoAwwx0AQZmZlSaCAEUAAA3cwCLb0QzeAAAAABJRU5ErkJggg==',
+};
+const IMG = {};
+Object.keys(SPR).forEach((k) => {
+  const im = new Image();
+  im.src = SPR[k];
+  IMG[k] = im;
+});
+
+const T = 16, COLS = 20, ROWS = 12;
 const canvas = document.getElementById("cv");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 
-// 0 empty, 1 wall, 2 rug, 3 wood, 4 plant, 5 desk, 6 sofa
 const MAP = [
   [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
   [1,3,3,3,3,3,3,3,3,1,2,2,2,2,2,2,2,2,2,1],
   [1,3,5,5,5,3,3,4,3,1,2,4,2,6,6,6,2,2,2,1],
   [1,3,5,5,5,3,3,3,3,1,2,2,2,6,6,6,2,2,2,1],
   [1,3,3,3,3,3,3,3,3,1,2,2,2,2,2,2,2,2,2,1],
-  [1,3,3,3,3,3,3,3,3,0,0,2,2,5,5,5,2,2,2,1],
-  [1,2,2,2,2,2,2,2,2,0,0,2,2,5,5,5,2,2,2,1],
+  [1,3,3,3,3,3,3,3,3,0,0,2,2,7,7,7,2,2,2,1],
+  [1,2,2,2,2,2,2,2,2,0,0,2,2,7,7,7,2,2,2,1],
   [1,2,2,5,5,5,2,2,2,1,2,2,2,2,2,2,2,2,2,1],
   [1,2,2,5,5,5,2,4,2,1,2,2,2,2,2,2,2,2,2,1],
   [1,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,1],
   [1,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,2,1],
   [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
 ];
+const TILE = { 0: "tile_empty", 1: "tile_wall", 2: "tile_rug", 3: "tile_wood", 4: "tile_plant", 5: "tile_desk", 6: "tile_sofa", 7: "tile_table" };
 
 const SPOTS = [
-  { id: "plant", x: 7, y: 8, done: false, q: "The plants are dry so I…", opts: ["water the plants", "wash the dishes", "make the bed"], ans: 0, teach: "Water the plants when they are dry." },
-  { id: "desk", x: 4, y: 7, done: false, q: "This is the…", opts: ["kitchen", "study", "bathroom"], ans: 1, teach: "A desk and computer are in the study." },
-  { id: "sofa", x: 14, y: 2, done: false, q: "This is the…", opts: ["living room", "bathroom", "bedroom"], ans: 0, teach: "A sofa is in the living room." },
-  { id: "table", x: 14, y: 5, done: false, q: "The table is empty so I…", opts: ["sweep the floor", "set the table", "tidy the living room"], ans: 1, teach: "Set the table when it is empty." },
+  { x: 7, y: 8, done: false, q: "The plants are dry so I…", opts: ["water the plants", "wash the dishes", "make the bed"], ans: 0, teach: "Water the plants when they are dry." },
+  { x: 4, y: 7, done: false, q: "This is the…", opts: ["kitchen", "study", "bathroom"], ans: 1, teach: "A desk is in the study." },
+  { x: 14, y: 2, done: false, q: "This is the…", opts: ["living room", "bathroom", "bedroom"], ans: 0, teach: "A sofa is in the living room." },
+  { x: 14, y: 5, done: false, q: "The table is empty so I…", opts: ["sweep the floor", "set the table", "tidy the living room"], ans: 1, teach: "Set the table when it is empty." },
 ];
 
-const player = { x: 10 * T + 2, y: 6 * T + 2, w: 12, h: 12, vx: 0, vy: 0 };
+const player = { x: 10 * T + 1, y: 6 * T + 3, w: 12, h: 10 };
 const keys = {};
-let locked = false, stars = 0, quiz = null;
+const state = { screen: "cover", locked: false, stars: 0, quiz: null };
 
+function $(sel) { return document.querySelector(sel); }
+function go(name) {
+  state.screen = name;
+  document.querySelectorAll("[data-screen]").forEach((el) => {
+    el.hidden = el.dataset.screen !== name;
+  });
+}
 function solid(c, r) {
   if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return true;
   const t = MAP[r][c];
-  return t === 1 || t === 4 || t === 5 || t === 6;
+  return t === 1 || t === 4 || t === 5 || t === 6 || t === 7;
 }
 function blocked(nx, ny) {
   const pts = [[nx, ny], [nx + player.w - 1, ny], [nx, ny + player.h - 1], [nx + player.w - 1, ny + player.h - 1]];
   return pts.some(([x, y]) => solid(Math.floor(x / T), Math.floor(y / T)));
 }
-function tileColor(t) {
-  return { 0: "#c4b49a", 1: "#5c3a21", 2: "#d7c4a0", 3: "#b08968", 4: "#2e7d32", 5: "#6d4c41", 6: "#efebe9" }[t] || "#888";
-}
 function draw() {
+  ctx.imageSmoothingEnabled = false;
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
-      ctx.fillStyle = tileColor(MAP[r][c]);
-      ctx.fillRect(c * T, r * T, T, T);
-      if (MAP[r][c] === 4) {
-        ctx.fillStyle = "#66bb6a";
-        ctx.fillRect(c * T + 4, r * T + 2, 8, 10);
-      }
+      const im = IMG[TILE[MAP[r][c]]];
+      if (im && im.complete) ctx.drawImage(im, c * T, r * T);
     }
   }
+  const bob = Math.round(Math.sin(Date.now() / 200));
   SPOTS.forEach((s) => {
     if (s.done) return;
-    ctx.fillStyle = "#ffeb3b";
-    ctx.fillRect(s.x * T + 5, s.y * T - 6 + Math.sin(Date.now() / 200) * 1, 6, 6);
+    const im = IMG.spark;
+    if (im && im.complete) ctx.drawImage(im, s.x * T + 3, s.y * T - 8 + bob);
   });
-  ctx.fillStyle = "#b9f6ca";
-  ctx.fillRect(player.x, player.y, player.w, player.h);
-  ctx.fillStyle = "#1b5e20";
-  ctx.fillRect(player.x + 3, player.y + 3, 3, 3);
-  ctx.fillRect(player.x + 7, player.y + 3, 3, 3);
+  const hero = IMG.hero;
+  if (hero && hero.complete) ctx.drawImage(hero, Math.round(player.x), Math.round(player.y));
 }
-
 function step() {
-  if (!locked) {
+  if (state.screen === "play" && !state.locked) {
     let vx = 0, vy = 0;
     if (keys.ArrowLeft || keys.left) vx = -1.4;
     if (keys.ArrowRight || keys.right) vx = 1.4;
@@ -164,7 +173,7 @@ function step() {
     if (!blocked(player.x, player.y + vy)) player.y += vy;
     checkSpot();
   }
-  draw();
+  if (state.screen === "play") draw();
   requestAnimationFrame(step);
 }
 function checkSpot() {
@@ -173,12 +182,12 @@ function checkSpot() {
   if (hit) openQuiz(hit);
 }
 function openQuiz(s) {
-  locked = true;
-  quiz = s;
-  document.getElementById("qText").textContent = s.q;
-  document.getElementById("qMsg").textContent = "";
-  document.getElementById("qMsg").className = "msg";
-  const box = document.getElementById("choices");
+  state.locked = true;
+  state.quiz = s;
+  $("#qText").textContent = s.q;
+  $("#qMsg").textContent = "";
+  $("#qMsg").className = "msg";
+  const box = $("#choices");
   box.innerHTML = "";
   s.opts.forEach((opt, i) => {
     const b = document.createElement("button");
@@ -187,50 +196,50 @@ function openQuiz(s) {
     b.addEventListener("click", () => answer(i));
     box.appendChild(b);
   });
-  document.getElementById("modal").classList.add("show");
+  $("#modal").classList.add("show");
 }
 function answer(i) {
-  const s = quiz;
+  const s = state.quiz;
   if (!s) return;
-  const msg = document.getElementById("qMsg");
+  const msg = $("#qMsg");
   if (i === s.ans) {
     s.done = true;
-    stars += 1;
+    state.stars += 1;
     msg.className = "msg good";
     msg.textContent = "Yes!";
-    document.getElementById("stars").textContent = "★ " + stars;
-    document.getElementById("left").textContent = "Spots " + stars + " / " + SPOTS.length;
+    $("#stars").textContent = "★ " + state.stars;
+    $("#left").textContent = "Spots " + state.stars + " / " + SPOTS.length;
     setTimeout(() => {
-      document.getElementById("modal").classList.remove("show");
-      locked = false;
-      quiz = null;
-      if (SPOTS.every((x) => x.done)) {
-        document.getElementById("play").hidden = true;
-        document.getElementById("end").hidden = false;
-      }
+      $("#modal").classList.remove("show");
+      state.locked = false;
+      state.quiz = null;
+      if (SPOTS.every((x) => x.done)) showResult();
     }, 700);
   } else {
     msg.className = "msg teach";
     msg.textContent = s.teach;
   }
 }
-function start() {
-  SPOTS.forEach((s) => { s.done = false; });
-  stars = 0;
-  player.x = 10 * T + 2;
-  player.y = 6 * T + 2;
-  locked = false;
-  document.getElementById("cover").hidden = true;
-  document.getElementById("end").hidden = true;
-  document.getElementById("play").hidden = false;
-  document.getElementById("stars").textContent = "★ 0";
-  document.getElementById("left").textContent = "Spots 0 / " + SPOTS.length;
+function showResult() {
+  const n = SPOTS.length, s = state.stars;
+  $("#resultStars").textContent = Array.from({ length: n }, (_, i) => (i < s ? "★" : "☆")).join(" ");
+  $("#resultTitle").textContent = s === n ? "Well done!" : "Nice try!";
+  $("#resultMsg").textContent = s === n ? "You answered the room questions." : "Walk to the glowing spots and try again.";
+  go("result");
 }
-document.getElementById("btnStart").onclick = start;
-document.getElementById("btnAgain").onclick = () => {
-  document.getElementById("end").hidden = true;
-  document.getElementById("cover").hidden = false;
-};
+function startRun() {
+  SPOTS.forEach((s) => { s.done = false; });
+  state.stars = 0;
+  state.locked = false;
+  player.x = 10 * T + 1;
+  player.y = 6 * T + 3;
+  $("#stars").textContent = "★ 0";
+  $("#left").textContent = "Spots 0 / " + SPOTS.length;
+  go("play");
+}
+$("#btnStart").addEventListener("click", startRun);
+$("#btnAgain").addEventListener("click", startRun);
+$("#btnCover").addEventListener("click", () => go("cover"));
 window.addEventListener("keydown", (e) => { keys[e.key] = true; });
 window.addEventListener("keyup", (e) => { keys[e.key] = false; });
 document.querySelectorAll(".pad button").forEach((b) => {
