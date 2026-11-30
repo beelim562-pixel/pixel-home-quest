@@ -36,6 +36,8 @@
   .msg.good { color: #8ccf63; }
   .msg.teach { color: #7eb6ff; }
   .stars { font-size: 1.4rem; letter-spacing: .15em; margin: 8px 0; }
+  .q-pic { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 3px solid #0d0a18; border-radius: 12px; background: #17122c; margin: 0 0 10px; }
+  .sent-line { font-size: 1.2rem; font-weight: 900; margin: 0 0 10px; }
   footer { margin-top: 14px; text-align: center; font-size: .75rem; color: #8a82b0; }
 </style>
 </head>
@@ -43,11 +45,11 @@
   <main class="app">
     <section data-screen="cover">
       <h1>Home Quest</h1>
-      <p class="sub">Walk the rooms. Stop at the glowing spots. Answer to keep walking.</p>
+      <p class="sub">Walk the rooms. Stop at the glowing spots. Look at the picture. Choose: I …</p>
       <div class="row"><button class="big ok" type="button" id="btnStart">Start</button></div>
     </section>
     <section data-screen="play" hidden>
-      <div class="hud"><span id="stars">★ 0</span><span id="left">Spots 0 / 4</span></div>
+      <div class="hud"><span id="stars">★ 0</span><span id="left">Spots 0 / 6</span></div>
       <canvas class="game" id="cv" width="320" height="192"></canvas>
       <div class="pad">
         <div class="empty"></div>
@@ -71,8 +73,9 @@
   </main>
   <div class="modal" id="modal">
     <div class="panel">
-      <h2>Question</h2>
-      <p class="sub" id="qText" style="margin:8px 0 12px;"></p>
+      <h2>How do you help at home?</h2>
+      <img class="q-pic" id="qPic" alt="">
+      <p class="sent-line">I …</p>
       <div class="choices" id="choices"></div>
       <p class="msg" id="qMsg"></p>
     </div>
@@ -118,11 +121,14 @@ const MAP = [
 ];
 const TILE = { 0: "tile_empty", 1: "tile_wall", 2: "tile_rug", 3: "tile_wood", 4: "tile_plant", 5: "tile_desk", 6: "tile_sofa", 7: "tile_table" };
 
+const ALL_ACTS = ["wash the dishes", "sweep the floor", "make the bed", "set the table", "tidy the living room", "water the plants"];
 const SPOTS = [
-  { x: 7, y: 8, done: false, q: "The plants are dry so I…", opts: ["water the plants", "wash the dishes", "make the bed"], ans: 0, teach: "Water the plants when they are dry." },
-  { x: 4, y: 7, done: false, q: "This is the…", opts: ["kitchen", "study", "bathroom"], ans: 1, teach: "A desk is in the study." },
-  { x: 14, y: 2, done: false, q: "This is the…", opts: ["living room", "bathroom", "bedroom"], ans: 0, teach: "A sofa is in the living room." },
-  { x: 14, y: 5, done: false, q: "The table is empty so I…", opts: ["sweep the floor", "set the table", "tidy the living room"], ans: 1, teach: "Set the table when it is empty." },
+  { x: 2, y: 4, done: false, ans: "wash the dishes", img: "jpg/wash-the-dishes.jpg", teach: "I wash the dishes." },
+  { x: 9, y: 5, done: false, ans: "sweep the floor", img: "jpg/sweep-the-floor.jpg", teach: "I sweep the floor." },
+  { x: 6, y: 3, done: false, ans: "make the bed", img: "jpg/make-the-bed.jpg", teach: "I make the bed." },
+  { x: 16, y: 6, done: false, ans: "set the table", img: "jpg/set-the-table.jpg", teach: "I set the table." },
+  { x: 12, y: 3, done: false, ans: "tidy the living room", img: "jpg/tidy-the-living-room.jpg", teach: "I tidy the living room." },
+  { x: 6, y: 8, done: false, ans: "water the plants", img: "jpg/water-the-plants.jpg", teach: "I water the plants." },
 ];
 
 const player = { x: 10 * T + 1, y: 6 * T + 3, w: 12, h: 10 };
@@ -181,28 +187,38 @@ function checkSpot() {
   const hit = SPOTS.find((s) => !s.done && Math.abs(cx - (s.x * T + 8)) < 14 && Math.abs(cy - (s.y * T + 8)) < 14);
   if (hit) openQuiz(hit);
 }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 function openQuiz(s) {
   state.locked = true;
   state.quiz = s;
-  $("#qText").textContent = s.q;
+  $("#qPic").src = s.img;
   $("#qMsg").textContent = "";
   $("#qMsg").className = "msg";
+  const wrong = shuffle(ALL_ACTS.filter((w) => w !== s.ans)).slice(0, 2);
+  const opts = shuffle([s.ans, ...wrong]);
   const box = $("#choices");
   box.innerHTML = "";
-  s.opts.forEach((opt, i) => {
+  opts.forEach((opt) => {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = opt;
-    b.addEventListener("click", () => answer(i));
+    b.addEventListener("click", () => answer(opt));
     box.appendChild(b);
   });
   $("#modal").classList.add("show");
 }
-function answer(i) {
+function answer(opt) {
   const s = state.quiz;
   if (!s) return;
   const msg = $("#qMsg");
-  if (i === s.ans) {
+  if (opt === s.ans) {
     s.done = true;
     state.stars += 1;
     msg.className = "msg good";
