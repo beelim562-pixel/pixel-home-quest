@@ -24,8 +24,13 @@ pal({
   o: "#8d6e63",
   m: "#efebe9",
   d: "#5c3a21",
+  C: "#f6e7b2",
+  c: "#efe4c0",
+  L: "#e67e22",
+  A: "#5dade2",
+  z: "#ffffff",
 })
-ramps("kPpbB", "ngG", "nrR", "nYy")
+ramps("kPpbB", "ngG", "nrR", "nYy", "kCc")
 
 sprite("tile_wall", { w: 16, h: 16 },
   rect(0, 0, 16, 16, "p"),
@@ -95,5 +100,46 @@ sprite("spark", { mx: true, outline: "k" }, `
   ..Yy
   .Yyy
   yyyy`)
+
+sprite("tile_cream", { w: 16, h: 16 },
+  rect(0, 0, 16, 16, "c"))
+
+sprite("tile_cwall", { w: 16, h: 16 },
+  rect(0, 0, 16, 16, "C"),
+  hline(0, 0, 16, "k"),
+  hline(0, 15, 16, "k"))
+
+sprite("tile_sofa_y", { w: 16, h: 16 },
+  rect(0, 0, 16, 16, "c"),
+  rect(1, 4, 14, 11, "Y"),
+  rect(1, 4, 14, 4, "y"),
+  rect(1, 4, 2, 11, "k"),
+  rect(13, 4, 2, 11, "k"))
+
+sprite("tile_lamp", { w: 16, h: 16 },
+  rect(0, 0, 16, 16, "c"),
+  rect(6, 8, 4, 7, "k"),
+  circ(8, 5, 5, "L"),
+  circ(8, 5, 3, "y"))
+
+sprite("tile_sidetable", { w: 16, h: 16 },
+  rect(0, 0, 16, 16, "c"),
+  rect(3, 10, 10, 4, "n"),
+  rect(6, 7, 4, 4, "L"),
+  px(8, 2, "k"), px(7, 3, "k"), px(9, 3, "k"),
+  px(6, 5, "k"), px(10, 5, "k"), px(8, 4, "k"))
+
+sprite("tile_clock", { w: 16, h: 16 },
+  rect(0, 0, 16, 16, "C"),
+  circ(8, 8, 6, "z"),
+  circ(8, 8, 5, "k"),
+  circ(8, 8, 4, "z"),
+  px(8, 3, "k"), px(8, 12, "k"), px(3, 8, "k"), px(12, 8, "k"))
+
+sprite("tile_frame", { w: 16, h: 16 },
+  rect(0, 0, 16, 16, "C"),
+  rect(3, 3, 10, 10, "k"),
+  rect(4, 4, 8, 8, "A"),
+  px(6, 6, "y"), px(9, 8, "w"))
 
 sheet("home", ["hero", "spark", "tile_*"], { pad: 1 })
